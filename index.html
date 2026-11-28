@@ -3480,7 +3480,7 @@ body.theme-newyear #music-screen .music-welcome{background:linear-gradient(115de
         // ================= ОБНОВЛЕНИЯ VASSKA =================
         const VASSKA_ADMIN_UID = 'nHt7rTYiHpVdnrLanGAQPKbKAv03';
         const VASSKA_GITHUB_REPO = 'Shuuur1222/VassKa-updates';
-        const VASSKA_UPDATE_WORKER_URL = 'PASTE_CLOUDFLARE_WORKER_URL_HERE';
+        const VASSKA_UPDATE_WORKER_URL = 'https://vasska-updater.serezha-dorofeev-2517.workers.dev';
         let currentVasskaRelease = null;
 
         function isVasskaAdmin() {
@@ -3607,17 +3607,26 @@ body.theme-newyear #music-screen .music-welcome{background:linear-gradient(115de
                     body: form
                 });
                 const data = await response.json().catch(() => ({}));
-                if (!response.ok || !data.ok) {
+                if (!response.ok || !data.success || !data.downloadUrl) {
                     throw new Error(data.error || ('Сервер вернул ошибку ' + response.status));
                 }
 
-                resultEl.textContent = 'VassKa ' + version + ' опубликована.' + (data.warning || '');
+                resultEl.textContent = 'APK загружен в GitHub Releases. Публикуем информацию для пользователей…';
+                await db.ref('app_updates/current').set({
+                    version: version,
+                    url: data.downloadUrl,
+                    notes: notes,
+                    releaseUrl: data.releaseUrl || '',
+                    updatedAt: firebase.database.ServerValue.TIMESTAMP,
+                    publishedBy: auth.currentUser.uid
+                });
                 versionEl.value = '';
                 notesEl.value = '';
                 fileEl.value = '';
                 await checkVasskaUpdate(false);
+                resultEl.textContent = 'VassKa ' + version + ' опубликована и доступна пользователям.';
                 appNotice('Обновление VassKa ' + version + ' опубликовано.');
-                if (!data.warning) closeModal('vasska-admin-modal');
+                closeModal('vasska-admin-modal');
             } catch (e) {
                 console.error('Публикация APK:', e);
                 resultEl.textContent = 'Не удалось опубликовать APK: ' + (e.message || e);
