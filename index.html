@@ -1785,14 +1785,7 @@ body.theme-halloween #music-screen .music-welcome{background:linear-gradient(115
 body.theme-newyear #music-screen .music-welcome{background:linear-gradient(115deg,#0b1f3d,#2864a6)!important}
 
 
-        /* ===== VASSKA: плавающие обновления и админка ===== */
-        #vasska-fab-stack { display:none; position:fixed; right:16px; bottom:20px; z-index:900; flex-direction:column; align-items:flex-end; gap:9px; pointer-events:none; }
-        .vasska-fab { pointer-events:auto; display:flex; align-items:center; gap:9px; min-height:46px; padding:0 17px 0 12px; border:1px solid rgba(255,255,255,.18); border-radius:999px; color:#fff; font-size:13px; font-weight:700; letter-spacing:.1px; box-shadow:0 8px 26px rgba(0,0,0,.24); cursor:pointer; transition:transform .18s ease, box-shadow .18s ease; }
-        .vasska-fab:active { transform:scale(.97); }
-        .vasska-fab-update { background:linear-gradient(115deg,#2563eb,#6366f1); }
-        .vasska-fab-admin { background:linear-gradient(115deg,#202938,#475569); }
-        .vasska-fab-icon { display:grid; place-items:center; width:25px; height:25px; border-radius:50%; background:rgba(255,255,255,.18); font-size:16px; }
-        .vasska-update-dot { width:8px; height:8px; border-radius:50%; background:#4ade80; box-shadow:0 0 0 3px rgba(74,222,128,.2); }
+        /* ===== VASSKA: окна обновления из меню профиля ===== */
         .vasska-update-window { max-width:390px; max-height:86vh; overflow-y:auto; gap:12px; }
         .vasska-modal-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
         .vasska-modal-heading h3 { margin:3px 0 0; font-size:19px; letter-spacing:-.4px; }
@@ -2057,16 +2050,6 @@ body.theme-newyear #music-screen .music-welcome{background:linear-gradient(115de
     </div>
 
 
-    <!-- Плавающие кнопки обновления и администрирования -->
-    <div id="vasska-fab-stack" aria-label="Обновления VassKa">
-        <button id="vasska-update-fab" class="vasska-fab vasska-fab-update" type="button" onclick="openVasskaUpdateModal()">
-            <span class="vasska-fab-icon">⬇</span><span>Обновление</span><span id="vasska-update-dot" class="vasska-update-dot" style="display:none;"></span>
-        </button>
-        <button id="vasska-admin-fab" class="vasska-fab vasska-fab-admin" type="button" onclick="openVasskaAdminModal()" style="display:none;">
-            <span class="vasska-fab-icon">⚙</span><span>Админ</span>
-        </button>
-    </div>
-
     <!-- Окно обновления — доступно всем пользователям -->
     <div class="modal-overlay" id="vasska-update-modal">
         <div class="modal-content vasska-update-window">
@@ -2324,6 +2307,8 @@ body.theme-newyear #music-screen .music-welcome{background:linear-gradient(115de
                 <div class="profile-menu-dropdown" id="profile-menu-dropdown">
                     <button onclick="openClanSelector()"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V9l3-2V4h2v2h2V4h2v2h2V4h2v3l3 2v12"/><path d="M10 21v-5h4v5"/></svg> Сменить клан</button>
                     <button onclick="openStyleSelectorModal()"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/><circle cx="16" cy="10" r="1.2" fill="currentColor"/><path d="M12 21a2 2 0 0 1 0-4h2a2 2 0 0 0 0-4"/></svg> Выбрать стиль</button>
+                    <button onclick="openVasskaUpdateModal()">⬇ Обновление <span id="vasska-update-dot" style="display:none;margin-left:auto;width:8px;height:8px;border-radius:50%;background:#22c55e;"></span></button>
+                    <button id="vasska-admin-menu-item" onclick="openVasskaAdminModal()" style="display:none;">⚙ Админская</button>
                     <button onclick="openAccountSettings()"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg> Настройки аккаунта</button>
                     <button onclick="logoutUser()" style="color: #d63031;"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg> Выйти из аккаунта</button>
                 </div>
@@ -3537,14 +3522,9 @@ body.theme-newyear #music-screen .music-welcome{background:linear-gradient(115de
         }
 
         function refreshVasskaUpdatePanel() {
-            const stack = document.getElementById('vasska-fab-stack');
-            const adminFab = document.getElementById('vasska-admin-fab');
-            const updateFab = document.getElementById('vasska-update-fab');
-            const signedIn = !!(auth && auth.currentUser);
-            if (stack) stack.style.display = signedIn ? 'flex' : 'none';
-            if (updateFab) updateFab.style.display = signedIn ? 'flex' : 'none';
+            const adminMenuItem = document.getElementById('vasska-admin-menu-item');
             vasskaAdmin = isVasskaAdmin();
-            if (adminFab) adminFab.style.display = vasskaAdmin ? 'flex' : 'none';
+            if (adminMenuItem) adminMenuItem.style.display = vasskaAdmin ? 'flex' : 'none';
         }
 
         async function checkVasskaUpdate(showMessage = false) {
