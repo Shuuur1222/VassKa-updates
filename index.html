@@ -1784,6 +1784,37 @@ body.theme-anime #music-screen .music-welcome{background:linear-gradient(115deg,
 body.theme-halloween #music-screen .music-welcome{background:linear-gradient(115deg,#321044,#a64b13)!important}
 body.theme-newyear #music-screen .music-welcome{background:linear-gradient(115deg,#0b1f3d,#2864a6)!important}
 
+
+        /* ===== VASSKA: плавающие обновления и админка ===== */
+        #vasska-fab-stack { display:none; position:fixed; right:16px; bottom:20px; z-index:900; flex-direction:column; align-items:flex-end; gap:9px; pointer-events:none; }
+        .vasska-fab { pointer-events:auto; display:flex; align-items:center; gap:9px; min-height:46px; padding:0 17px 0 12px; border:1px solid rgba(255,255,255,.18); border-radius:999px; color:#fff; font-size:13px; font-weight:700; letter-spacing:.1px; box-shadow:0 8px 26px rgba(0,0,0,.24); cursor:pointer; transition:transform .18s ease, box-shadow .18s ease; }
+        .vasska-fab:active { transform:scale(.97); }
+        .vasska-fab-update { background:linear-gradient(115deg,#2563eb,#6366f1); }
+        .vasska-fab-admin { background:linear-gradient(115deg,#202938,#475569); }
+        .vasska-fab-icon { display:grid; place-items:center; width:25px; height:25px; border-radius:50%; background:rgba(255,255,255,.18); font-size:16px; }
+        .vasska-update-dot { width:8px; height:8px; border-radius:50%; background:#4ade80; box-shadow:0 0 0 3px rgba(74,222,128,.2); }
+        .vasska-update-window { max-width:390px; max-height:86vh; overflow-y:auto; gap:12px; }
+        .vasska-modal-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+        .vasska-modal-heading h3 { margin:3px 0 0; font-size:19px; letter-spacing:-.4px; }
+        .vasska-eyebrow { font-size:9px; font-weight:800; letter-spacing:1.6px; opacity:.58; }
+        .vasska-modal-close { background:rgba(127,127,127,.13); color:var(--text-color); border:0; border-radius:50%; width:32px; height:32px; min-width:32px; padding:0; margin:0; }
+        .vasska-release-card { display:flex; align-items:center; gap:12px; padding:14px; border:1px solid var(--border-color); border-radius:14px; background:rgba(127,127,127,.07); }
+        .vasska-release-icon { width:44px; height:44px; flex:0 0 44px; display:grid; place-items:center; border-radius:13px; color:white; font-size:22px; font-weight:900; background:linear-gradient(140deg,#2563eb,#8b5cf6); }
+        .vasska-release-copy { min-width:0; display:flex; flex-direction:column; gap:4px; }
+        .vasska-release-copy strong { font-size:15px; }
+        .vasska-release-copy span { color:var(--text-secondary); font-size:11px; line-height:1.45; }
+        .vasska-release-notes { min-height:35px; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--text-secondary); font-size:13px; line-height:1.55; }
+        .vasska-primary-action { width:100%; min-height:44px; margin:0; border:0; border-radius:12px; color:#fff; font-weight:800; background:linear-gradient(110deg,#2563eb,#6366f1); }
+        .vasska-primary-action:disabled { opacity:.45; cursor:not-allowed; }
+        .vasska-modal-footnote,.vasska-token-hint { color:var(--text-secondary); font-size:10px; line-height:1.5; }
+        .vasska-admin-intro { padding:10px 12px; border-radius:11px; background:rgba(127,127,127,.08); color:var(--text-secondary); font-size:12px; line-height:1.5; }
+        .vasska-field-label { margin:2px 0 -7px; color:var(--text-secondary); font-size:11px; font-weight:700; }
+        .vasska-admin-window input[type="text"],.vasska-admin-window input[type="password"],.vasska-admin-window input[type="file"],.vasska-admin-window textarea { width:100%; min-width:0; box-sizing:border-box; margin:0; padding:10px 11px; border:1px solid var(--border-color); border-radius:10px; background:var(--panel-bg); color:var(--text-color); font:inherit; font-size:12px; }
+        .vasska-admin-window input[type="file"] { padding:8px; }
+        .vasska-admin-window textarea { resize:vertical; min-height:65px; }
+        .vasska-upload-status { min-height:28px; color:var(--text-secondary); font-size:11px; line-height:1.5; overflow-wrap:anywhere; }
+        @media (max-width:480px) { #vasska-fab-stack { right:12px; bottom:14px; gap:8px; } .vasska-fab { min-height:43px; padding-right:14px; font-size:12px; } .vasska-update-window { width:100%; max-width:none; } }
+
 </style>
 </head>
 <body onclick="closeAllDropdowns(event)">
@@ -2021,19 +2052,60 @@ body.theme-newyear #music-screen .music-welcome{background:linear-gradient(115de
             <div style="font-size: 11px; color: var(--text-secondary);">Ник виден другим пользователям. Логин остаётся прежним. Для подтверждения введите текущий пароль в поле выше.</div>
             <input type="text" id="acc-nick" placeholder="Новый ник" maxlength="20" autocomplete="off" style="width: 100%; box-sizing: border-box; margin: 0;">
             <button onclick="changeNickname()" style="margin: 0;">Сменить ник</button>
-            <div style="height:1px;background:var(--border-color,rgba(255,255,255,.12));margin:12px 0;"></div>
-            <div style="font-size:14px;font-weight:bold;">🔄 Обновления VassKa</div>
-            <div id="updates-status" style="font-size:12px;color:var(--text-secondary);">Проверяем доступность обновлений…</div>
-            <button id="updates-check-btn" onclick="checkVasskaUpdate(true)" style="margin:0;">Проверить обновления</button>
-            <div id="updates-admin-panel" style="display:none;flex-direction:column;gap:8px;margin-top:12px;padding:12px;border:1px solid var(--accent-color);border-radius:12px;">
-                <div style="font-size:13px;font-weight:bold;">🛠 Панель администратора</div>
-                <div style="font-size:11px;color:var(--text-secondary);">Сначала создай GitHub Release и загрузи туда APK. Затем вставь прямую ссылку на APK — приложение опубликует сведения об обновлении.</div>
-                <input id="updates-version" type="text" placeholder="Номер версии, например 1.0.1" autocomplete="off" style="width:100%;box-sizing:border-box;margin:0;">
-                <input id="updates-notes" type="text" placeholder="Что нового (необязательно)" maxlength="180" style="width:100%;box-sizing:border-box;margin:0;">
-                <input id="updates-apk-url" type="url" placeholder="Прямая ссылка на APK из GitHub Releases" style="width:100%;box-sizing:border-box;margin:0;">
-                <button id="updates-upload-btn" onclick="publishVasskaUpdate()" style="margin:0;">Сохранить обновление</button>
-                <div id="updates-upload-status" style="font-size:11px;color:var(--text-secondary);"></div>
+
+        </div>
+    </div>
+
+
+    <!-- Плавающие кнопки обновления и администрирования -->
+    <div id="vasska-fab-stack" aria-label="Обновления VassKa">
+        <button id="vasska-update-fab" class="vasska-fab vasska-fab-update" type="button" onclick="openVasskaUpdateModal()">
+            <span class="vasska-fab-icon">⬇</span><span>Обновление</span><span id="vasska-update-dot" class="vasska-update-dot" style="display:none;"></span>
+        </button>
+        <button id="vasska-admin-fab" class="vasska-fab vasska-fab-admin" type="button" onclick="openVasskaAdminModal()" style="display:none;">
+            <span class="vasska-fab-icon">⚙</span><span>Админ</span>
+        </button>
+    </div>
+
+    <!-- Окно обновления — доступно всем пользователям -->
+    <div class="modal-overlay" id="vasska-update-modal">
+        <div class="modal-content vasska-update-window">
+            <div class="vasska-modal-heading">
+                <div><div class="vasska-eyebrow">VASSKA / RELEASES</div><h3>Обновление мессенджера</h3></div>
+                <button type="button" class="vasska-modal-close" onclick="closeModal('vasska-update-modal')">✕</button>
             </div>
+            <div class="vasska-release-card">
+                <div class="vasska-release-icon">V</div>
+                <div class="vasska-release-copy">
+                    <strong id="updates-version-display">Проверяем версию…</strong>
+                    <span id="updates-status">Получаем информацию об обновлении</span>
+                </div>
+            </div>
+            <div id="updates-notes-display" class="vasska-release-notes">Здесь появится описание изменений.</div>
+            <button id="updates-download-btn" type="button" onclick="downloadVasskaUpdate()" class="vasska-primary-action" disabled>Скачать APK</button>
+            <div class="vasska-modal-footnote">Загрузка последней опубликованной версии VassKa.</div>
+        </div>
+    </div>
+
+    <!-- Административное окно — показывается только владельцу -->
+    <div class="modal-overlay" id="vasska-admin-modal">
+        <div class="modal-content vasska-update-window vasska-admin-window">
+            <div class="vasska-modal-heading">
+                <div><div class="vasska-eyebrow">VASSKA / CONTROL ROOM</div><h3>Публикация обновления</h3></div>
+                <button type="button" class="vasska-modal-close" onclick="closeModal('vasska-admin-modal')">✕</button>
+            </div>
+            <div class="vasska-admin-intro">Выбери APK-файл — VassKa загрузит его в GitHub Releases и опубликует новую версию для всех пользователей.</div>
+            <label class="vasska-field-label" for="updates-version">Номер версии</label>
+            <input id="updates-version" type="text" placeholder="Например, 1.0.1" autocomplete="off">
+            <label class="vasska-field-label" for="updates-notes">Что нового</label>
+            <textarea id="updates-notes" rows="3" maxlength="500" placeholder="Кратко опиши изменения…"></textarea>
+            <label class="vasska-field-label" for="updates-apk-file">APK-файл</label>
+            <input id="updates-apk-file" type="file" accept=".apk,application/vnd.android.package-archive">
+            <label class="vasska-field-label" for="updates-github-token">GitHub token</label>
+            <input id="updates-github-token" type="password" autocomplete="off" placeholder="Вставь временный Fine-grained token">
+            <div class="vasska-token-hint">Токен нужен для загрузки в GitHub (доступ Contents: Read and write только к репозиторию VassKa). Он не сохраняется в приложении или Firebase и очищается после публикации.</div>
+            <button id="updates-upload-btn" type="button" onclick="publishVasskaUpdate()" class="vasska-primary-action">Загрузить APK и опубликовать</button>
+            <div id="updates-upload-status" class="vasska-upload-status" role="status">Новая версия станет доступна всем после успешной загрузки.</div>
         </div>
     </div>
 
@@ -3423,92 +3495,245 @@ body.theme-newyear #music-screen .music-welcome{background:linear-gradient(115de
         }
 
         // ================= ОБНОВЛЕНИЯ VASSKA =================
-        async function refreshVasskaUpdatePanel() {
-            const status = document.getElementById('updates-status');
-            const panel = document.getElementById('updates-admin-panel');
-            if (!status || !panel) return;
-            vasskaAdmin = false;
-            panel.style.display = 'none';
-            if (!auth || !auth.currentUser) { status.textContent = 'Войдите в аккаунт, чтобы проверять обновления.'; return; }
-            try {
-                // UID администратора совпадает с ограничением записи в Realtime Database Rules.
-                vasskaAdmin = auth.currentUser.uid === 'nHt7rTYiHpVdnrLanGAQPKbKAv03';
-                if (vasskaAdmin) panel.style.display = 'flex';
-                status.textContent = vasskaAdmin ? 'Вы вошли как администратор.' : 'Проверка обновлений доступна.';
-            } catch (e) { status.textContent = 'Не удалось проверить права администратора. Проверьте подключение.'; }
+        const VASSKA_ADMIN_UID = 'nHt7rTYiHpVdnrLanGAQPKbKAv03';
+        const VASSKA_GITHUB_REPO = 'Shuuur1222/VassKa-updates';
+        let currentVasskaRelease = null;
+
+        function isVasskaAdmin() {
+            return !!(auth && auth.currentUser && auth.currentUser.uid === VASSKA_ADMIN_UID);
+        }
+
+        function compareVasskaVersions(a, b) {
+            const parts = value => String(value || '0').split(/[.+-]/).slice(0, 3).map(n => parseInt(n, 10) || 0);
+            const left = parts(a), right = parts(b);
+            for (let i = 0; i < 3; i++) { if (left[i] > right[i]) return 1; if (left[i] < right[i]) return -1; }
+            return 0;
+        }
+
+        function renderVasskaRelease(release) {
+            currentVasskaRelease = release || null;
+            const versionEl = document.getElementById('updates-version-display');
+            const statusEl = document.getElementById('updates-status');
+            const notesEl = document.getElementById('updates-notes-display');
+            const downloadBtn = document.getElementById('updates-download-btn');
+            const dot = document.getElementById('vasska-update-dot');
+            if (!versionEl || !statusEl || !notesEl || !downloadBtn) return;
+
+            if (!release || !release.version || !release.url) {
+                versionEl.textContent = 'Пока нет опубликованных версий';
+                statusEl.textContent = 'Как только выйдет обновление, оно появится здесь.';
+                notesEl.textContent = 'Новых версий пока нет.';
+                downloadBtn.disabled = true;
+                if (dot) dot.style.display = 'none';
+                return;
+            }
+
+            const newer = compareVasskaVersions(release.version, VASSKA_CLIENT_VERSION) > 0;
+            versionEl.textContent = 'VassKa ' + release.version;
+            statusEl.textContent = newer ? 'Доступна новая версия · установлена ' + VASSKA_CLIENT_VERSION : 'У вас установлена актуальная версия';
+            notesEl.textContent = release.notes || 'В этой версии нет описания изменений.';
+            downloadBtn.disabled = false;
+            if (dot) dot.style.display = newer ? 'inline-block' : 'none';
+        }
+
+        function refreshVasskaUpdatePanel() {
+            const stack = document.getElementById('vasska-fab-stack');
+            const adminFab = document.getElementById('vasska-admin-fab');
+            const updateFab = document.getElementById('vasska-update-fab');
+            const signedIn = !!(auth && auth.currentUser);
+            if (stack) stack.style.display = signedIn ? 'flex' : 'none';
+            if (updateFab) updateFab.style.display = signedIn ? 'flex' : 'none';
+            vasskaAdmin = isVasskaAdmin();
+            if (adminFab) adminFab.style.display = vasskaAdmin ? 'flex' : 'none';
         }
 
         async function checkVasskaUpdate(showMessage = false) {
-            const status = document.getElementById('updates-status');
-            if (!status) return;
+            const statusEl = document.getElementById('updates-status');
             try {
                 const snap = await db.ref('app_updates/current').once('value');
                 const release = snap.val();
-                if (!release || !release.version || !release.url) {
-                    status.textContent = 'Установлена версия ' + VASSKA_CLIENT_VERSION + '. Новых версий пока нет.';
-                    if (showMessage) appNotice('У вас актуальная версия VassKa.'); return;
+                renderVasskaRelease(release);
+                if (showMessage) {
+                    if (!release || !release.url) appNotice('Пока нет опубликованных обновлений VassKa.');
+                    else if (compareVasskaVersions(release.version, VASSKA_CLIENT_VERSION) > 0) appNotice('Доступна новая версия VassKa ' + release.version + '.');
+                    else appNotice('У вас установлена последняя версия VassKa.');
                 }
-                const latest = String(release.version);
-                const versionParts = value => String(value).split(/[.+-]/).slice(0, 3).map(n => parseInt(n, 10) || 0);
-                const installedParts = versionParts(VASSKA_CLIENT_VERSION), latestParts = versionParts(latest);
-                let newer = false;
-                for (let i = 0; i < 3; i++) { if (latestParts[i] > installedParts[i]) { newer = true; break; } if (latestParts[i] < installedParts[i]) break; }
-                if (!newer) {
-                    status.textContent = 'Установлена последняя версия ' + latest + '.';
-                    if (showMessage) appNotice('У вас актуальная версия VassKa.'); return;
-                }
-                status.textContent = 'Доступна версия ' + latest + (release.notes ? ' — ' + release.notes : '') + '.';
-                const key = 'vasska_update_notice_' + latest;
-                if (showMessage || !sessionStorage.getItem(key)) {
-                    sessionStorage.setItem(key, '1');
-                    const ok = await appDialog({title:'Доступно обновление VassKa ' + latest + (release.notes ? '\n' + release.notes : '') + '\nСкачать APK сейчас?',okText:'Скачать'});
-                    if (ok) {
-                        const a = document.createElement('a'); a.href = release.url; a.download = 'VassKa-' + latest + '.apk'; a.target = '_blank';
-                        document.body.appendChild(a); a.click(); a.remove();
-                    }
-                }
+                return release;
             } catch (e) {
                 console.warn('Проверка обновлений:', e);
-                status.textContent = 'Не удалось проверить обновления. Возможно, ещё не настроены правила Firebase.';
+                if (statusEl) statusEl.textContent = 'Не удалось получить информацию. Попробуйте позже.';
                 if (showMessage) appNotice('Не удалось проверить обновления. Попробуйте позже.');
+                return null;
             }
         }
 
+        function openVasskaUpdateModal() {
+            document.getElementById('vasska-update-modal').style.display = 'flex';
+            checkVasskaUpdate(false);
+        }
+
+        function downloadVasskaUpdate() {
+            if (!currentVasskaRelease || !currentVasskaRelease.url) return;
+            const link = document.createElement('a');
+            link.href = currentVasskaRelease.url;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        }
+
+        function openVasskaAdminModal() {
+            if (!isVasskaAdmin()) { appNotice('Недостаточно прав.'); return; }
+            document.getElementById('vasska-admin-modal').style.display = 'flex';
+            document.getElementById('updates-upload-status').textContent = 'Выбери APK и укажи номер версии.';
+        }
+
+        async function githubApiRequest(url, token, options = {}) {
+            const response = await fetch(url, {
+                ...options,
+                headers: {
+                    'Accept': 'application/vnd.github+json',
+                    'Authorization': 'Bearer ' + token,
+                    'X-GitHub-Api-Version': '2022-11-28',
+                    ...(options.headers || {})
+                }
+            });
+            const raw = await response.text();
+            let data = {};
+            try { data = raw ? JSON.parse(raw) : {}; } catch (_) { data = { message: raw }; }
+            if (!response.ok) throw new Error(data.message || ('GitHub вернул ошибку ' + response.status));
+            return data;
+        }
+
         async function publishVasskaUpdate() {
-            const versionEl = document.getElementById('updates-version'), notesEl = document.getElementById('updates-notes');
-            const urlEl = document.getElementById('updates-apk-url'), resultEl = document.getElementById('updates-upload-status');
+            const versionEl = document.getElementById('updates-version');
+            const notesEl = document.getElementById('updates-notes');
+            const fileEl = document.getElementById('updates-apk-file');
+            const tokenEl = document.getElementById('updates-github-token');
+            const resultEl = document.getElementById('updates-upload-status');
             const button = document.getElementById('updates-upload-btn');
-            const version = (versionEl.value || '').trim(), notes = (notesEl.value || '').trim();
-            const url = (urlEl.value || '').trim();
-            if (!auth || !auth.currentUser || auth.currentUser.uid !== 'nHt7rTYiHpVdnrLanGAQPKbKAv03') { appNotice('Недостаточно прав.'); return; }
+            const version = (versionEl.value || '').trim();
+            const notes = (notesEl.value || '').trim();
+            const file = fileEl.files && fileEl.files[0];
+            const token = (tokenEl.value || '').trim();
+
+            if (!isVasskaAdmin()) { appNotice('Недостаточно прав.'); return; }
             if (!/^\d+\.\d+\.\d+([+-][0-9A-Za-z.-]+)?$/.test(version)) { appNotice('Укажи версию в формате 1.2.3.'); return; }
-            let parsed;
-            try { parsed = new URL(url); } catch (_) { appNotice('Вставь корректную ссылку на APK.'); return; }
-            if (parsed.protocol !== 'https:' || parsed.hostname !== 'github.com' || !parsed.pathname.startsWith('/Shuuur1222/VassKa-updates/releases/download/') || !/\.apk$/i.test(parsed.pathname)) {
-                appNotice('Нужна прямая ссылка на APK из GitHub Releases репозитория Shuuur1222/VassKa-updates.'); return;
-            }
-            const confirmed = await appDialog({title:'Опубликовать сведения о версии VassKa ' + version + '?',okText:'Опубликовать'});
+            if (!file || !/\.apk$/i.test(file.name)) { appNotice('Выбери APK-файл.'); return; }
+            if (file.size > 1900 * 1024 * 1024) { appNotice('Файл слишком большой для загрузки в GitHub Releases.'); return; }
+            if (!token) { appNotice('Вставь GitHub token для загрузки APK.'); return; }
+
+            const confirmed = await appDialog({title:'Загрузить VassKa ' + version + ' и сделать её последней версией?',okText:'Загрузить'});
             if (!confirmed) return;
-            button.disabled = true; resultEl.textContent = 'Сохраняем информацию об обновлении…';
+
+            button.disabled = true;
+            resultEl.textContent = 'Подготавливаем публикацию…';
             try {
-                await db.ref('app_updates/current').set({version, notes, url, fileName: parsed.pathname.split('/').pop(),
-                    publishedAt: firebase.database.ServerValue.TIMESTAMP, publishedBy: auth.currentUser.uid});
-                resultEl.textContent = 'Обновление ' + version + ' опубликовано.';
+                const previousSnap = await db.ref('app_updates/current').once('value');
+                const previous = previousSnap.val() || null;
+                const tagName = 'v' + version;
+                resultEl.textContent = 'Создаём GitHub Release…';
+
+                const release = await githubApiRequest('https://api.github.com/repos/' + VASSKA_GITHUB_REPO + '/releases', token, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        tag_name: tagName,
+                        name: 'VassKa ' + version,
+                        body: notes || 'Обновление VassKa ' + version,
+                        draft: false,
+                        prerelease: false,
+                        target_commitish: 'main'
+                    })
+                });
+
+                let asset;
+                try {
+                    resultEl.textContent = 'Загружаем APK в GitHub Releases…';
+                    const uploadBase = release.upload_url.replace(/\{.*$/, '');
+                    asset = await githubApiRequest(uploadBase + '?name=' + encodeURIComponent(file.name), token, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/vnd.android.package-archive' },
+                        body: file
+                    });
+                } catch (uploadError) {
+                    try {
+                        await githubApiRequest('https://api.github.com/repos/' + VASSKA_GITHUB_REPO + '/releases/' + release.id, token, { method: 'DELETE' });
+                        await githubApiRequest('https://api.github.com/repos/' + VASSKA_GITHUB_REPO + '/git/refs/tags/' + encodeURIComponent(tagName), token, { method: 'DELETE' });
+                    } catch (_) {}
+                    throw uploadError;
+                }
+
+                if (!asset || !asset.browser_download_url) throw new Error('GitHub загрузил файл, но не вернул ссылку для скачивания.');
+                resultEl.textContent = 'Публикуем информацию для пользователей…';
+                await db.ref('app_updates/current').set({
+                    version,
+                    notes,
+                    url: asset.browser_download_url,
+                    fileName: asset.name || file.name,
+                    tagName,
+                    releaseId: release.id,
+                    publishedAt: firebase.database.ServerValue.TIMESTAMP,
+                    publishedBy: auth.currentUser.uid
+                });
+
+                let cleanupMessage = '';
+                if (previous) {
+                    let oldTag = previous.tagName || '';
+                    if (!oldTag && previous.url) {
+                        try {
+                            const oldPath = new URL(previous.url).pathname.split('/');
+                            const marker = oldPath.indexOf('download');
+                            if (marker >= 0 && oldPath[marker + 1]) oldTag = decodeURIComponent(oldPath[marker + 1]);
+                        } catch (_) {}
+                    }
+                    if (oldTag && oldTag !== tagName) {
+                        try {
+                            let oldReleaseId = previous.releaseId;
+                            if (!oldReleaseId) {
+                                const oldRelease = await githubApiRequest('https://api.github.com/repos/' + VASSKA_GITHUB_REPO + '/releases/tags/' + encodeURIComponent(oldTag), token);
+                                oldReleaseId = oldRelease.id;
+                            }
+                            if (oldReleaseId && String(oldReleaseId) !== String(release.id)) {
+                                await githubApiRequest('https://api.github.com/repos/' + VASSKA_GITHUB_REPO + '/releases/' + oldReleaseId, token, { method: 'DELETE' });
+                            }
+                            await githubApiRequest('https://api.github.com/repos/' + VASSKA_GITHUB_REPO + '/git/refs/tags/' + encodeURIComponent(oldTag), token, { method: 'DELETE' });
+                        } catch (cleanupError) {
+                            console.warn('Не удалось удалить предыдущий релиз:', cleanupError);
+                            cleanupMessage = ' Предыдущий релиз не удалось удалить автоматически.';
+                        }
+                    }
+                }
+
+                resultEl.textContent = 'VassKa ' + version + ' опубликована.' + cleanupMessage;
+                versionEl.value = '';
+                notesEl.value = '';
+                fileEl.value = '';
+                tokenEl.value = '';
+                await checkVasskaUpdate(false);
                 appNotice('Обновление VassKa ' + version + ' опубликовано.');
-                versionEl.value = ''; notesEl.value = ''; urlEl.value = ''; checkVasskaUpdate(false);
+                if (!cleanupMessage) closeModal('vasska-admin-modal');
             } catch (e) {
-                console.error('Публикация обновления:', e);
-                resultEl.textContent = 'Ошибка публикации: ' + (e.message || e);
-                appNotice('Не удалось опубликовать обновление. Проверь правила Firebase.');
-            } finally { button.disabled = false; }
+                console.error('Публикация APK:', e);
+                resultEl.textContent = 'Не удалось опубликовать APK: ' + (e.message || e);
+                appNotice('Ошибка загрузки APK. Проверь GitHub token и подключение.');
+            } finally {
+                button.disabled = false;
+                tokenEl.value = '';
+            }
         }
 
         function startVasskaUpdateWatcher() {
             if (vasskaUpdateListener) db.ref('app_updates/current').off('value', vasskaUpdateListener);
             vasskaUpdateListener = snap => {
-                const release = snap.val(); if (!release || !release.version || release.version === VASSKA_CLIENT_VERSION) return;
-                const key = 'vasska_update_notice_' + release.version; if (sessionStorage.getItem(key)) return;
-                sessionStorage.setItem(key, '1'); appNotice('Доступно обновление VassKa ' + release.version + '. Откройте Настройки аккаунта → Обновления.');
+                const release = snap.val();
+                renderVasskaRelease(release);
+                if (!release || !release.version || compareVasskaVersions(release.version, VASSKA_CLIENT_VERSION) <= 0) return;
+                const key = 'vasska_update_notice_' + release.version;
+                if (sessionStorage.getItem(key)) return;
+                sessionStorage.setItem(key, '1');
+                appNotice('Доступна новая версия VassKa ' + release.version + '. Нажмите на пузырь «Обновление».');
             };
             db.ref('app_updates/current').on('value', vasskaUpdateListener);
         }
@@ -3644,8 +3869,6 @@ body.theme-newyear #music-screen .music-welcome{background:linear-gradient(115de
             document.getElementById('acc-new-pass').value = '';
             document.getElementById('acc-new-pass2').value = '';
             document.getElementById('account-modal').style.display = 'flex';
-            refreshVasskaUpdatePanel();
-            checkVasskaUpdate(false);
         }
 
         async function linkEmailFromSettings() {
@@ -3769,6 +3992,9 @@ body.theme-newyear #music-screen .music-welcome{background:linear-gradient(115de
             if (currentAvatar) myAvatarBox.innerHTML = `<img src="${currentAvatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
             else myAvatarBox.textContent = currentUser ? currentUser.charAt(0).toUpperCase() : 'Г';
 
+            refreshVasskaUpdatePanel();
+            startVasskaUpdateWatcher();
+            checkVasskaUpdate(false);
             requestNotificationPermission();
             loadAppData();
             loadNotes();
