@@ -1808,6 +1808,87 @@ body.theme-newyear #music-screen .music-welcome{background:linear-gradient(115de
         .vasska-upload-status { min-height:28px; color:var(--text-secondary); font-size:11px; line-height:1.5; overflow-wrap:anywhere; }
         @media (max-width:480px) { #vasska-fab-stack { right:12px; bottom:14px; gap:8px; } .vasska-fab { min-height:43px; padding-right:14px; font-size:12px; } .vasska-update-window { width:100%; max-width:none; } }
 
+
+/* ===== VASSKA RADIO: editorial station cards ===== */
+#music-screen .music-track-list.radio-card-grid{
+ display:grid!important;
+ grid-template-columns:repeat(auto-fill,minmax(178px,1fr));
+ align-content:start;align-items:stretch;gap:15px!important;
+ overflow:auto;padding:5px 5px 22px 2px!important;
+}
+#music-screen .radio-card-grid>div{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ justify-content:flex-start!important;gap:0!important;min-width:0;min-height:0!important;
+ padding:0!important;overflow:hidden;border-radius:15px!important;
+ background:var(--panel-bg,rgba(255,255,255,.045))!important;
+ border:1px solid var(--border-color,rgba(255,255,255,.08))!important;
+ box-shadow:0 7px 22px rgba(0,0,0,.12);transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+#music-screen .radio-card-grid>div:hover{
+ transform:translateY(-3px);border-color:var(--accent-color,rgba(184,243,107,.5))!important;
+ box-shadow:0 13px 28px rgba(0,0,0,.22);
+}
+#music-screen .radio-card-grid .music-cover{
+ position:relative;width:100%!important;height:auto!important;aspect-ratio:1.72/1;
+ flex:0 0 auto!important;border-radius:0!important;display:flex!important;
+ align-items:flex-end!important;justify-content:flex-start!important;
+ padding:13px 14px!important;box-sizing:border-box;overflow:hidden;
+ color:rgba(255,255,255,.94)!important;font-size:12px!important;font-weight:900;
+ letter-spacing:2px;text-shadow:0 2px 12px rgba(0,0,0,.5);
+}
+#music-screen .radio-card-grid .music-cover:before{
+ content:attr(data-mark);position:relative;z-index:2;font-size:clamp(17px,2vw,25px);
+ letter-spacing:2px;font-weight:950;line-height:1;text-shadow:0 3px 15px rgba(0,0,0,.38);
+}
+#music-screen .radio-card-grid .music-cover:after{
+ content:"";position:absolute;width:118px;height:118px;border-radius:50%;
+ right:-17px;top:-35px;border:1px solid rgba(255,255,255,.4);
+ box-shadow:0 0 0 12px rgba(255,255,255,.08),0 0 0 26px rgba(255,255,255,.055),0 0 0 43px rgba(255,255,255,.035);
+}
+#music-screen .radio-card-grid>div:nth-child(6n+1) .music-cover{background:radial-gradient(circle at 75% 20%,rgba(255,255,255,.42),transparent 25%),linear-gradient(135deg,#f6a65b,#bd405c 55%,#542d55)!important}
+#music-screen .radio-card-grid>div:nth-child(6n+2) .music-cover{background:radial-gradient(circle at 72% 25%,rgba(255,255,255,.35),transparent 26%),linear-gradient(135deg,#58c8b0,#236d79 55%,#173b58)!important}
+#music-screen .radio-card-grid>div:nth-child(6n+3) .music-cover{background:radial-gradient(circle at 75% 22%,rgba(255,255,255,.4),transparent 24%),linear-gradient(135deg,#b99af4,#6e54b5 55%,#352b66)!important}
+#music-screen .radio-card-grid>div:nth-child(6n+4) .music-cover{background:radial-gradient(circle at 72% 20%,rgba(255,255,255,.35),transparent 25%),linear-gradient(135deg,#f4d276,#d17b43 55%,#713b37)!important}
+#music-screen .radio-card-grid>div:nth-child(6n+5) .music-cover{background:radial-gradient(circle at 75% 20%,rgba(255,255,255,.36),transparent 25%),linear-gradient(135deg,#7ab6ee,#456db2 55%,#263d72)!important}
+#music-screen .radio-card-grid>div:nth-child(6n) .music-cover{background:radial-gradient(circle at 75% 20%,rgba(255,255,255,.38),transparent 25%),linear-gradient(135deg,#ee91bd,#a84f91 55%,#5a376c)!important}
+#music-screen .radio-card-grid .music-row-info{
+ display:block!important;min-width:0!important;padding:13px 13px 2px!important;
+ color:var(--text-color,#fff)!important;font-size:13px!important;font-weight:800!important;
+ line-height:1.35;white-space:normal;overflow-wrap:anywhere;
+}
+#music-screen .radio-card-grid .music-row-info strong{display:block;font-size:13px;font-weight:850}
+#music-screen .radio-card-grid .music-row-info .radio-station-genre{
+ margin-top:5px!important;color:var(--text-secondary,#9aa)!important;
+ font-size:9px!important;font-weight:800;letter-spacing:1.15px;text-transform:uppercase;
+}
+#music-screen .radio-card-grid .music-row-actions{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:7px!important;padding:10px 12px 12px!important;margin-top:auto;
+}
+#music-screen .radio-card-grid .music-row-actions button:first-child{
+ flex:1;min-height:35px!important;border:0!important;border-radius:9px!important;
+ background:var(--accent-color,#b8f36b)!important;color:#14251a!important;
+ font-size:10px!important;font-weight:900!important;
+}
+#music-screen .radio-card-grid .music-row-actions button:last-child{
+ min-width:36px!important;width:36px!important;height:35px!important;padding:0!important;
+ border-radius:9px!important;background:var(--panel-hover,#303b34)!important;
+ border:1px solid var(--border-color,rgba(255,255,255,.08))!important;
+ font-size:17px!important;
+}
+#music-screen .music-player-dock.playing .rp-eq span{animation:musicEq .72s ease-in-out infinite alternate}
+#music-screen .music-player-dock.playing .rp-eq span:nth-child(2){animation-delay:.18s}
+#music-screen .music-player-dock.playing .rp-eq span:nth-child(3){animation-delay:.34s}
+#music-screen .music-player-dock.playing .rp-eq span:nth-child(4){animation-delay:.11s}
+@keyframes musicEq{from{transform:scaleY(.28)}to{transform:scaleY(1)}}
+@media(max-width:700px){
+ #music-screen .music-track-list.radio-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important}
+ #music-screen .radio-card-grid .music-cover{aspect-ratio:1.45/1;padding:10px!important}
+ #music-screen .radio-card-grid .music-row-info{padding:10px 10px 2px!important}
+ #music-screen .radio-card-grid .music-row-actions{padding:8px 9px 10px!important}
+}
+@media(max-width:370px){#music-screen .music-track-list.radio-card-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body onclick="closeAllDropdowns(event)">
@@ -7120,7 +7201,7 @@ body.theme-newyear #music-screen .music-welcome{background:linear-gradient(115de
             cover.className = 'music-cover';
             cover.style.background = palettes[Math.abs(hash) % palettes.length];
             cover.textContent = coverIcon || (plain.includes('Радио') || plain.includes('FM') ? '◖' : '♫');
-            if (coverIcon) { cover.classList.add('radio-station-cover'); cover.setAttribute('aria-hidden', 'true'); }
+            if (coverIcon) { cover.classList.add('radio-station-cover'); cover.dataset.mark = coverIcon; cover.textContent = ''; cover.setAttribute('aria-hidden', 'true'); }
             const info = document.createElement('div');
             info.className = 'music-row-info';
             info.innerHTML = titleHtml;
@@ -7176,13 +7257,16 @@ body.theme-newyear #music-screen .music-welcome{background:linear-gradient(115de
             const container = document.getElementById('music-container-list');
             if (!container) return;
             container.innerHTML = '';
+            container.classList.add('radio-card-grid');
             // Избранные — наверху, остальные — в исходном порядке
             const sorted = defaultRadioStations.slice().sort((a, b) =>
                 (radioFavs[b.id] ? 1 : 0) - (radioFavs[a.id] ? 1 : 0));
             sorted.forEach(st => {
                 const isFav = !!radioFavs[st.id];
-                const stationArt = ({r1:'✦',r2:'♫',r4:'🚗',r5:'⚡',r6:'🪗',r7:'🎧',r8:'🎛',r9:'◈',r10:'🌌',r11:'🎸',r12:'🎙',r13:'💿',r14:'⚡',r16:'🌸',r17:'📻',r18:'📼',r20:'🪩',r21:'🎵',r22:'😂',r23:'🎤',r24:'🎚',r25:'📡',r26:'😄',r27:'🌎',r29:'🔊',r30:'💜',r31:'⛩',r32:'🎤'})[st.id] || '♫';
-                const row = makeTrackRow(escapeHtml(st.name), [
+                const stationArt = ({r1:'EUROPA',r2:'RUS',r4:'ROAD',r5:'NEW',r6:'CHAN',r7:'ZAYCEV',r8:'RECORD',r9:'DFM',r10:'SYNTH',r11:'MAX',r12:'NASHE',r13:'CLASSIC',r14:'PUNK',r16:'ANIME',r17:'VANYA',r18:'RETRO',r20:'DISCO',r21:'DANCE',r22:'HUMOR',r23:'RAP',r24:'CHILL',r25:'JAZZ',r26:'POP',r27:'WORLD',r29:'BASS',r30:'LOVE',r31:'ASIA',r32:'MIX'})[st.id] || 'RADIO';
+                const cleanName = st.name.replace(/^[^\\p{L}\\p{N}]+/u, '').trim();
+                const genre = ({r1:'ПОП · ХИТЫ',r2:'РУССКАЯ МУЗЫКА',r4:'ДОРОЖНЫЙ ЭФИР',r5:'НОВЫЕ ХИТЫ',r6:'ШАНСОН',r7:'РУССКИЙ ПОП',r8:'ЭЛЕКТРОНИКА',r9:'DANCE · EDM',r10:'SYNTHWAVE',r11:'РОК',r12:'РУССКИЙ РОК',r13:'РОК · КЛАССИКА',r14:'PUNK ROCK',r16:'ANIME · J-POP',r17:'ПОП · РАЗВЛЕЧЕНИЯ',r18:'МУЗЫКА 80–90-х',r20:'DISCO · 90s',r21:'DANCE',r22:'ЮМОР',r23:'HIP-HOP',r24:'CHILL',r25:'JAZZ',r26:'POP',r27:'WORLD MUSIC',r29:'BASS',r30:'LOVE SONGS',r31:'ASIAN MUSIC',r32:'РАЗНОЕ'})[st.id] || 'РАДИОСТАНЦИЯ';
+                const row = makeTrackRow('<strong>'+escapeHtml(cleanName)+'</strong><div class="radio-station-genre">'+genre+'</div>', [
                     makeMusicButton('▶ Слушать', 'var(--online-color)', () => playRadioStation(st)),
                     makeMusicButton(isFav ? '♥' : '♡', isFav ? '#e11d48' : 'var(--text-secondary)',
                         () => toggleRadioFav(st.id), isFav ? 'Убрать из избранного' : 'В избранное')
@@ -7227,6 +7311,7 @@ body.theme-newyear #music-screen .music-welcome{background:linear-gradient(115de
         function renderAllMusicList() {
             db.ref('community_music').once('value', snapshot => {
                 const container = document.getElementById('music-container-list');
+                container.classList.remove('radio-card-grid');
                 container.innerHTML = '';
                 const data = snapshot.val() || {};
                 db.ref('playlists/' + currentLogin).once('value', mySnap => {
@@ -7269,6 +7354,7 @@ body.theme-newyear #music-screen .music-welcome{background:linear-gradient(115de
                 const myTracksMap = mySnap.val() || {};
                 db.ref('community_music').once('value', snapshot => {
                     const container = document.getElementById('music-container-list');
+                    container.classList.remove('radio-card-grid');
                     container.innerHTML = '';
                     const allTracks = snapshot.val() || {};
                     const trackIds = Object.keys(myTracksMap);
