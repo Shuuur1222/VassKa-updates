@@ -47,7 +47,7 @@ async function verifyFirebaseUser(idToken, apiKey) {
 }
 
 async function databaseRequest(path, idToken, databaseURL, method = "GET", body) {
-  const base = (databaseURL || "").replace(/\\/$/, "");
+  const base = (databaseURL || "").replace(/\/$/, "");
   const url = base + path + ".json?auth=" + encodeURIComponent(idToken);
   const response = await fetch(url, {
     method,
@@ -83,10 +83,10 @@ export default {
       const notes = String(form.get("notes") || "").trim();
       const file = form.get("apk");
 
-      if (!/^\\d+\\.\\d+\\.\\d+([+-][0-9A-Za-z.-]+)?$/.test(version)) {
+      if (!/^\d+\.\d+\.\d+([+-][0-9A-Za-z.-]+)?$/.test(version)) {
         return json({ error: "Неверный формат версии. Используй 1.2.3." }, 400);
       }
-      if (!file || typeof file.arrayBuffer !== "function" || !/\\.apk$/i.test(file.name || "")) {
+      if (!file || typeof file.arrayBuffer !== "function" || !/\.apk$/i.test(file.name || "")) {
         return json({ error: "Не найден APK-файл." }, 400);
       }
       if (file.size > MAX_APK_SIZE) {
@@ -111,7 +111,7 @@ export default {
           })
         });
 
-        const uploadUrl = release.upload_url.replace(/\\{.*$/, "") +
+        const uploadUrl = release.upload_url.replace(/\{.*$/, "") +
           "?name=" + encodeURIComponent(file.name);
         const bytes = await file.arrayBuffer();
         const asset = await fetch(uploadUrl, {
