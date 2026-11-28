@@ -7264,7 +7264,7 @@ body.theme-newyear #music-screen .music-welcome{background:linear-gradient(115de
             sorted.forEach(st => {
                 const isFav = !!radioFavs[st.id];
                 const stationArt = ({r1:'EUROPA',r2:'RUS',r4:'ROAD',r5:'NEW',r6:'CHAN',r7:'ZAYCEV',r8:'RECORD',r9:'DFM',r10:'SYNTH',r11:'MAX',r12:'NASHE',r13:'CLASSIC',r14:'PUNK',r16:'ANIME',r17:'VANYA',r18:'RETRO',r20:'DISCO',r21:'DANCE',r22:'HUMOR',r23:'RAP',r24:'CHILL',r25:'JAZZ',r26:'POP',r27:'WORLD',r29:'BASS',r30:'LOVE',r31:'ASIA',r32:'MIX'})[st.id] || 'RADIO';
-                const cleanName = st.name.replace(/^[^\\p{L}\\p{N}]+/u, '').trim();
+                const cleanName = st.name.replace(/^[^\p{L}\p{N}]+/u, '').trim();
                 const genre = ({r1:'ПОП · ХИТЫ',r2:'РУССКАЯ МУЗЫКА',r4:'ДОРОЖНЫЙ ЭФИР',r5:'НОВЫЕ ХИТЫ',r6:'ШАНСОН',r7:'РУССКИЙ ПОП',r8:'ЭЛЕКТРОНИКА',r9:'DANCE · EDM',r10:'SYNTHWAVE',r11:'РОК',r12:'РУССКИЙ РОК',r13:'РОК · КЛАССИКА',r14:'PUNK ROCK',r16:'ANIME · J-POP',r17:'ПОП · РАЗВЛЕЧЕНИЯ',r18:'МУЗЫКА 80–90-х',r20:'DISCO · 90s',r21:'DANCE',r22:'ЮМОР',r23:'HIP-HOP',r24:'CHILL',r25:'JAZZ',r26:'POP',r27:'WORLD MUSIC',r29:'BASS',r30:'LOVE SONGS',r31:'ASIAN MUSIC',r32:'РАЗНОЕ'})[st.id] || 'РАДИОСТАНЦИЯ';
                 const row = makeTrackRow('<strong>'+escapeHtml(cleanName)+'</strong><div class="radio-station-genre">'+genre+'</div>', [
                     makeMusicButton('▶ Слушать', 'var(--online-color)', () => playRadioStation(st)),
