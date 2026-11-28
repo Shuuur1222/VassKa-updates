@@ -2084,9 +2084,7 @@ body.theme-newyear #music-screen .music-welcome{background:linear-gradient(115de
             <textarea id="updates-notes" rows="3" maxlength="500" placeholder="Кратко опиши изменения…"></textarea>
             <label class="vasska-field-label" for="updates-apk-file">APK-файл</label>
             <input id="updates-apk-file" type="file" accept=".apk,application/vnd.android.package-archive">
-            <label class="vasska-field-label" for="updates-github-token">GitHub token</label>
-            <input id="updates-github-token" type="password" autocomplete="off" placeholder="Вставь временный Fine-grained token">
-            <div class="vasska-token-hint">Токен нужен для загрузки в GitHub (доступ Contents: Read and write только к репозиторию VassKa). Он не сохраняется в приложении или Firebase и очищается после публикации.</div>
+            <div class="vasska-token-hint">Публикация выполняется через защищённый сервер. GitHub token хранится только в Cloudflare и не передаётся в приложение.</div>
             <button id="updates-upload-btn" type="button" onclick="publishVasskaUpdate()" class="vasska-primary-action">Загрузить APK и опубликовать</button>
             <div id="updates-upload-status" class="vasska-upload-status" role="status">Новая версия станет доступна всем после успешной загрузки.</div>
         </div>
@@ -3482,6 +3480,7 @@ body.theme-newyear #music-screen .music-welcome{background:linear-gradient(115de
         // ================= ОБНОВЛЕНИЯ VASSKA =================
         const VASSKA_ADMIN_UID = 'nHt7rTYiHpVdnrLanGAQPKbKAv03';
         const VASSKA_GITHUB_REPO = 'Shuuur1222/VassKa-updates';
+        const VASSKA_UPDATE_WORKER_URL = 'PASTE_CLOUDFLARE_WORKER_URL_HERE';
         let currentVasskaRelease = null;
 
         function isVasskaAdmin() {
@@ -3569,138 +3568,62 @@ body.theme-newyear #music-screen .music-welcome{background:linear-gradient(115de
             document.getElementById('updates-upload-status').textContent = 'Выбери APK и укажи номер версии.';
         }
 
-        async function githubApiRequest(url, token, options = {}) {
-            const response = await fetch(url, {
-                ...options,
-                headers: {
-                    'Accept': 'application/vnd.github+json',
-                    'Authorization': 'Bearer ' + token,
-                    'X-GitHub-Api-Version': '2022-11-28',
-                    ...(options.headers || {})
-                }
-            });
-            const raw = await response.text();
-            let data = {};
-            try { data = raw ? JSON.parse(raw) : {}; } catch (_) { data = { message: raw }; }
-            if (!response.ok) throw new Error(data.message || ('GitHub вернул ошибку ' + response.status));
-            return data;
-        }
-
         async function publishVasskaUpdate() {
             const versionEl = document.getElementById('updates-version');
             const notesEl = document.getElementById('updates-notes');
             const fileEl = document.getElementById('updates-apk-file');
-            const tokenEl = document.getElementById('updates-github-token');
             const resultEl = document.getElementById('updates-upload-status');
             const button = document.getElementById('updates-upload-btn');
             const version = (versionEl.value || '').trim();
             const notes = (notesEl.value || '').trim();
             const file = fileEl.files && fileEl.files[0];
-            const token = (tokenEl.value || '').trim();
 
-            if (!isVasskaAdmin()) { appNotice('Недостаточно прав.'); return; }
-            if (!/^\d+\.\d+\.\d+([+-][0-9A-Za-z.-]+)?$/.test(version)) { appNotice('Укажи версию в формате 1.2.3.'); return; }
-            if (!file || !/\.apk$/i.test(file.name)) { appNotice('Выбери APK-файл.'); return; }
-            if (file.size > 1900 * 1024 * 1024) { appNotice('Файл слишком большой для загрузки в GitHub Releases.'); return; }
-            if (!token) { appNotice('Вставь GitHub token для загрузки APK.'); return; }
+            if (!isVasskaAdmin() || !auth || !auth.currentUser) { appNotice('Недостаточно прав.'); return; }
+            if (!/^\\d+\\.\\d+\\.\\d+([+-][0-9A-Za-z.-]+)?$/.test(version)) { appNotice('Укажи версию в формате 1.2.3.'); return; }
+            if (!file || !/\\.apk$/i.test(file.name)) { appNotice('Выбери APK-файл.'); return; }
+            if (file.size > 90 * 1024 * 1024) { appNotice('Для бесплатного Cloudflare Worker APK должен быть меньше 90 МБ.'); return; }
+            if (!VASSKA_UPDATE_WORKER_URL.startsWith('https://') || VASSKA_UPDATE_WORKER_URL.includes('PASTE_')) {
+                appNotice('Сначала нужно подключить Cloudflare Worker.');
+                resultEl.textContent = 'Не настроен адрес сервера публикации.';
+                return;
+            }
 
             const confirmed = await appDialog({title:'Загрузить VassKa ' + version + ' и сделать её последней версией?',okText:'Загрузить'});
             if (!confirmed) return;
 
             button.disabled = true;
-            resultEl.textContent = 'Подготавливаем публикацию…';
+            resultEl.textContent = 'Подключаемся к серверу публикации…';
             try {
-                const previousSnap = await db.ref('app_updates/current').once('value');
-                const previous = previousSnap.val() || null;
-                const tagName = 'v' + version;
-                resultEl.textContent = 'Создаём GitHub Release…';
+                const idToken = await auth.currentUser.getIdToken();
+                const form = new FormData();
+                form.append('version', version);
+                form.append('notes', notes);
+                form.append('apk', file, file.name);
 
-                const release = await githubApiRequest('https://api.github.com/repos/' + VASSKA_GITHUB_REPO + '/releases', token, {
+                resultEl.textContent = 'Загружаем APK и создаём релиз…';
+                const response = await fetch(VASSKA_UPDATE_WORKER_URL, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        tag_name: tagName,
-                        name: 'VassKa ' + version,
-                        body: notes || 'Обновление VassKa ' + version,
-                        draft: false,
-                        prerelease: false,
-                        target_commitish: 'main'
-                    })
+                    headers: { 'Authorization': 'Bearer ' + idToken },
+                    body: form
                 });
-
-                let asset;
-                try {
-                    resultEl.textContent = 'Загружаем APK в GitHub Releases…';
-                    const uploadBase = release.upload_url.replace(/\{.*$/, '');
-                    asset = await githubApiRequest(uploadBase + '?name=' + encodeURIComponent(file.name), token, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/vnd.android.package-archive' },
-                        body: file
-                    });
-                } catch (uploadError) {
-                    try {
-                        await githubApiRequest('https://api.github.com/repos/' + VASSKA_GITHUB_REPO + '/releases/' + release.id, token, { method: 'DELETE' });
-                        await githubApiRequest('https://api.github.com/repos/' + VASSKA_GITHUB_REPO + '/git/refs/tags/' + encodeURIComponent(tagName), token, { method: 'DELETE' });
-                    } catch (_) {}
-                    throw uploadError;
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok || !data.ok) {
+                    throw new Error(data.error || ('Сервер вернул ошибку ' + response.status));
                 }
 
-                if (!asset || !asset.browser_download_url) throw new Error('GitHub загрузил файл, но не вернул ссылку для скачивания.');
-                resultEl.textContent = 'Публикуем информацию для пользователей…';
-                await db.ref('app_updates/current').set({
-                    version,
-                    notes,
-                    url: asset.browser_download_url,
-                    fileName: asset.name || file.name,
-                    tagName,
-                    releaseId: release.id,
-                    publishedAt: firebase.database.ServerValue.TIMESTAMP,
-                    publishedBy: auth.currentUser.uid
-                });
-
-                let cleanupMessage = '';
-                if (previous) {
-                    let oldTag = previous.tagName || '';
-                    if (!oldTag && previous.url) {
-                        try {
-                            const oldPath = new URL(previous.url).pathname.split('/');
-                            const marker = oldPath.indexOf('download');
-                            if (marker >= 0 && oldPath[marker + 1]) oldTag = decodeURIComponent(oldPath[marker + 1]);
-                        } catch (_) {}
-                    }
-                    if (oldTag && oldTag !== tagName) {
-                        try {
-                            let oldReleaseId = previous.releaseId;
-                            if (!oldReleaseId) {
-                                const oldRelease = await githubApiRequest('https://api.github.com/repos/' + VASSKA_GITHUB_REPO + '/releases/tags/' + encodeURIComponent(oldTag), token);
-                                oldReleaseId = oldRelease.id;
-                            }
-                            if (oldReleaseId && String(oldReleaseId) !== String(release.id)) {
-                                await githubApiRequest('https://api.github.com/repos/' + VASSKA_GITHUB_REPO + '/releases/' + oldReleaseId, token, { method: 'DELETE' });
-                            }
-                            await githubApiRequest('https://api.github.com/repos/' + VASSKA_GITHUB_REPO + '/git/refs/tags/' + encodeURIComponent(oldTag), token, { method: 'DELETE' });
-                        } catch (cleanupError) {
-                            console.warn('Не удалось удалить предыдущий релиз:', cleanupError);
-                            cleanupMessage = ' Предыдущий релиз не удалось удалить автоматически.';
-                        }
-                    }
-                }
-
-                resultEl.textContent = 'VassKa ' + version + ' опубликована.' + cleanupMessage;
+                resultEl.textContent = 'VassKa ' + version + ' опубликована.' + (data.warning || '');
                 versionEl.value = '';
                 notesEl.value = '';
                 fileEl.value = '';
-                tokenEl.value = '';
                 await checkVasskaUpdate(false);
                 appNotice('Обновление VassKa ' + version + ' опубликовано.');
-                if (!cleanupMessage) closeModal('vasska-admin-modal');
+                if (!data.warning) closeModal('vasska-admin-modal');
             } catch (e) {
                 console.error('Публикация APK:', e);
                 resultEl.textContent = 'Не удалось опубликовать APK: ' + (e.message || e);
-                appNotice('Ошибка загрузки APK. Проверь GitHub token и подключение.');
+                appNotice('Ошибка публикации: ' + (e.message || e));
             } finally {
                 button.disabled = false;
-                tokenEl.value = '';
             }
         }
 
