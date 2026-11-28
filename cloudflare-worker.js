@@ -46,8 +46,8 @@ async function verifyFirebaseUser(idToken, apiKey) {
   return data.users[0].localId;
 }
 
-async function databaseRequest(path, idToken, method = "GET", body) {
-  const base = (self.FIREBASE_DATABASE_URL || "").replace(/\\/$/, "");
+async function databaseRequest(path, idToken, databaseURL, method = "GET", body) {
+  const base = (databaseURL || "").replace(/\\/$/, "");
   const url = base + path + ".json?auth=" + encodeURIComponent(idToken);
   const response = await fetch(url, {
     method,
@@ -93,7 +93,7 @@ export default {
         return json({ error: "APK больше 90 МБ. Бесплатный Worker имеет ограничение на размер запроса." }, 413);
       }
 
-      const previous = await databaseRequest("/app_updates/current", idToken);
+      const previous = await databaseRequest("/app_updates/current", idToken, env.FIREBASE_DATABASE_URL);
       const tagName = "v" + version;
       let release = null;
 
@@ -144,7 +144,7 @@ export default {
           publishedBy: uid
         };
 
-        await databaseRequest("/app_updates/current", idToken, "PUT", published);
+        await databaseRequest("/app_updates/current", idToken, env.FIREBASE_DATABASE_URL, "PUT", published);
 
         let cleanupWarning = "";
         if (previous && previous.tagName && previous.tagName !== tagName) {
